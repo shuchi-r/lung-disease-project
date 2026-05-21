@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LUNG DISEASE - Results</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            background: radial-gradient(ellipse at center, #1b2735 0%, #090a0f 100%);
+            height: 100vh;
+            color: white;
+        }
+        .results-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #333;
+            margin: 20px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+        .image-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .result-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+        .doctor-section {
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .urgency-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .urgency-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .urgency-low {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .doctor-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+        }
+        img {
+            width: 100%;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        h2, h3, h4 {
+            color: #2c3e50;
+        }
+        .nav-tabs > li > a {
+            color: #2c3e50;
+        }
+        .nav-tabs > li.active > a {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body> 
+    <nav class="navbar navbar-inverse">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>                        
+                </button>
+                <a class="navbar-brand" href="#">LUNG DISEASE DETECTION</a>
+            </div>
+            <div class="collapse navbar-collapse" id="myNavbar">
+                <ul class="nav navbar-nav navbar-right">
+                    <li><a href="/userlog.html">Home</a></li>
+                    <li><a href="/developer.html">Developers</a></li>
+                    <li><a href="/graph.html">Graph</a></li>
+                    <li><a href="/logout"><span class="glyphicon glyphicon-log-out"></span> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="results-container" id="content">
+            <center><h2>LUNG DISEASE ANALYSIS RESULTS</h2></center>
+            <hr>
+
+            <!-- Results Section -->
+            <div class="result-section">
+                {% if status %}
+                <h3>Diagnosis Results</h3>
+                <p><strong>Status: </strong>{{status}}</p>
+                <p><strong>Confidence: </strong>{{accuracy}}</p>
+                <p><strong>Description: </strong>{{description}}</p>
+                <p><strong>Urgency Level: </strong>
+                    <span class="
+                        {% if 'HIGH' in urgency %}urgency-high
+                        {% elif 'MEDIUM' in urgency %}urgency-medium
+                        {% else %}urgency-low{% endif %}">
+                        {{urgency}}
+                    </span>
+                </p>
+                {% endif %}
+            </div>
+
+            <!-- Image Analysis Tabs -->
+            <ul class="nav nav-tabs">
+                <li class="active"><a data-toggle="tab" href="#original">Original & Processed</a></li>
+                <li><a data-toggle="tab" href="#explainable">AI Explanations</a></li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Original Images Tab -->
+                <div id="original" class="tab-pane fade in active">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="image-section">
+                                <h4>Original Image</h4>
+                                {% if ImageDisplay %}
+                                <img src="{{ImageDisplay}}" alt="Original Image">
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="image-section">
+                                <h4>Grayscale</h4>
+                                {% if ImageDisplay1 %}
+                                <img src="{{ImageDisplay1}}" alt="Grayscale Image">
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="image-section">
+                                <h4>Edge Detection</h4>
+                                {% if ImageDisplay2 %}
+                                <img src="{{ImageDisplay2}}" alt="Edge Detection">
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="image-section">
+                                <h4>Thresholding</h4>
+                                {% if ImageDisplay3 %}
+                                <img src="{{ImageDisplay3}}" alt="Thresholding">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explainable AI Tab -->
+                <div id="explainable" class="tab-pane fade">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="image-section">
+                                <h4>GradCAM - Affected Areas</h4>
+                                <p><em>Red areas show regions most influential in the AI's decision</em></p>
+                                {% if GradCAM %}
+                                <img src="{{GradCAM}}" alt="GradCAM Visualization">
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="image-section">
+                                <h4>LIME Explanation</h4>
+                                <p><em>Green areas indicate features supporting the diagnosis</em></p>
+                                {% if LIME %}
+                                <img src="{{LIME}}" alt="LIME Explanation">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Doctors Section -->
+            <div class="doctor-section">
+                <h3>🩺 Recommended Emergency Contacts</h3>
+                <p><strong>Based on your diagnosis, we recommend contacting one of these specialists:</strong></p>
+                
+                {% if doctors %}
+                <div class="row">
+                    {% for doctor in doctors %}
+                    <div class="col-md-4">
+                        <div class="doctor-card">
+                            <h5>{{ doctor[1] }}</h5>
+                            <p><strong>Specialization:</strong> {{ doctor[2] }}</p>
+                            <p><strong>Hospital:</strong> {{ doctor[3] }}</p>
+                            <p><strong>Phone:</strong> {{ doctor[4] }}</p>
+                            <p><strong>Email:</strong> {{ doctor[5] }}</p>
+                            <button class="btn btn-primary btn-sm" onclick="alert('Calling {{ doctor[4] }}')">
+                                📞 Call Now
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>No emergency doctors available at the moment. Please visit your nearest hospital.</p>
+                {% endif %}
+                
+                <div class="alert alert-warning" style="margin-top: 20px;">
+                    <strong>Important:</strong> This AI analysis is for screening purposes only. 
+                    Please consult with a qualified healthcare professional for proper diagnosis and treatment.
+                </div>
+            </div>
+
+            <!-- Download Report Button -->
+            <center>
+                <button id="download-pdf" class="btn btn-success btn-lg">
+                    📄 Download Full Report
+                </button>
+                <a href="/userlog.html" class="btn btn-primary btn-lg">🔄 Analyze Another Image</a>
+            </center>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('download-pdf').addEventListener('click', function() {
+            const element = document.getElementById('content');
+            html2pdf()
+                .from(element)
+                .set({
+                    filename: 'lung_disease_report.pdf',
+                    pagebreak: { mode: 'avoid-all' },
+                    margin: [10, 10],
+                    html2canvas: { scale: 2 },
+                    jsPDF: { format: 'a4', orientation: 'portrait' }
+                })
+                .save();
+        });
+    </script>
+</body>
+</html>

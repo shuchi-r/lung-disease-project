@@ -1,0 +1,5 @@
+*.h5
+*.db
+__pycache__/
+Train/
+test/
